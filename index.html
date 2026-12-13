@@ -935,11 +935,13 @@ html[data-theme="dark"] .opt.sel .l{background:#3b82f6;border-color:#3b82f6}
 .cp-g>.cp-gl{flex:0 0 42%;max-width:440px;min-width:150px;max-height:none!important;border-bottom:0;border-right:1px solid #dee2e6;overflow:hidden}
 .cp-g>.cp-gl>.cp-rows{flex:0 1 auto;max-height:none}
 .cp-g>.cp-gl>.cp-kp{flex:0 0 auto;border-top:1px solid #dee2e6;overflow:auto}
-.cp-g>.cp-gl .cp-kpg{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.cp-g>.cp-gl .cp-kpg{grid-template-columns:repeat(4,1fr)!important}
+.cp-g>.cp-gl .cp-kpg[data-p="123"]{grid-template-columns:repeat(5,1fr)!important}
+.cp-g>.cp-gl .cp-kpg[data-p="123"] .ent{grid-column:1/-1}
 .cp-g>.cp-gl .cp-kpt{flex-wrap:wrap}
 .cp-g>.cp-gw{flex:1 1 auto;min-width:0;min-height:0}
 .cp-g>.cp-gl .cp-gtb{flex-wrap:wrap}
-@media (max-width:520px){.cp-g>.cp-gl{flex-basis:46%;min-width:0}.cp-g>.cp-gl .cp-kpg{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}.cp-g>.cp-gl .cp-kpg button{font-size:13px;padding:8px 0}}
+@media (max-width:520px){.cp-g>.cp-gl{flex-basis:46%;min-width:0}.cp-g>.cp-gl .cp-kpg button{font-size:13px;padding:8px 0}}
 /* ===== solution page: the answer choices sit right under the question ===== */
 .solsheet>.solans{position:relative;z-index:7;margin:10px auto 0;max-width:760px;width:calc(100% - 28px);border:2px solid #e3dccb;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.08);padding:12px 16px;background:#fff;display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .solsheet>.solans .sola{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -2707,7 +2709,10 @@ const CPK=(host,getInput,opts={})=>{
  tabs.innerHTML=Object.keys(PAGES).map((k,i)=>`<button data-p="${k}" class="${i?'':'on'}">${k}</button>`).join('');
  const grid=document.createElement('div'); grid.className='cp-kpg';
  box.append(tabs,grid); host.append(box);
- function page(k){ grid.innerHTML=PAGES[k].map(([l,ins,t])=>`<button data-ins="${(ins||l).replace(/"/g,'&quot;')}" title="${t||l}" class="${/^[0-9.]$/.test(l)?'n':l==='↵'?'ent':''}">${l}</button>`).join('');
+ const KY=Object.fromEntries(PAGES['123'].map(a=>[a[0],a]));
+ /* compact calculator order for the narrow expression column: digits in a normal 7-8-9 / 4-5-6 / 1-2-3 / 0 block */
+ const CMP123=['x','y','a²','aᵇ','√','π','(',')','|a|','%','7','8','9','÷','<','4','5','6','×','>','1','2','3','−','≤','0','.',',','+','≥','=','ans','←','→','⌫','↵'].map(l=>KY[l]);
+ function page(k){ const cmp=!!box.closest('.cp-gl'); grid.dataset.p=k; grid.classList.toggle('cmp',cmp); grid.innerHTML=((cmp&&k==='123')?CMP123:PAGES[k]).map(([l,ins,t])=>`<button data-ins="${(ins||l).replace(/"/g,'&quot;')}" title="${t||l}" class="${/^[0-9.]$/.test(l)?'n':l==='↵'?'ent':''}">${l}</button>`).join('');
   tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===k)); }
  page('123');
  box.addEventListener('pointerdown',e=>e.preventDefault());   // keep the cursor in the input
